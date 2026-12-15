@@ -8,8 +8,30 @@ package com.shahn.orders;
 public record Customer(String phone, String name) {
 
     public Customer {
-        // TODO SHAHN-4: validate phone (11 digits), throw IllegalArgumentException
+        if (phone == null) {
+            throw new IllegalArgumentException("Phone is required");
+        }
+        if (!phone.matches("\\d{11}")) {
+            throw new IllegalArgumentException("Phone must be 11 digits: " + phone);
+        }
     }
 
-    // TODO SHAHN-4: override equals() and hashCode() from phone only
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Customer customer = (Customer) o;
+        return phone.equals(customer.phone);
+    }
+
+    @Override
+    public int hashCode() {
+        return phone.hashCode();
+    }
+
+
 }
