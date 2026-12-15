@@ -7,10 +7,29 @@ package com.shahn.orders;
 public record Order(String id, Customer customer, String sku, int quantity, OrderStatus status, long totalPiastres) {
 
     public Order {
-        // TODO SHAHN-5: validate, throw IllegalArgumentException with a clear message
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be positive: " + quantity);
+        }
+        if (totalPiastres <= 0) {
+            throw new IllegalArgumentException("Total must be positive: " + totalPiastres);
+        }
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("ID is required");
+        }
+        if (customer == null) {
+            throw new IllegalArgumentException("Customer is required");
+        }
+        if (status == null) {
+            throw new IllegalArgumentException("Status is required");
+        }
+        if (sku == null || sku.isBlank()) {
+            throw new IllegalArgumentException("SKU is required");
+        }
     }
 
-    /** Returns a new Order in the next status, or throws "Cannot move <id> from <from> to <to>". */
+    /**
+     * Returns a new Order in the next status, or throws "Cannot move <id> from <from> to <to>".
+     */
     public Order moveTo(OrderStatus next) throws InvalidTransitionException {
         // TODO SHAHN-10
         throw new UnsupportedOperationException("TODO SHAHN-10");
