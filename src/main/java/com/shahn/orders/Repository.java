@@ -3,6 +3,9 @@ package com.shahn.orders;
 import java.util.List;
 import java.util.Optional;
 
+// TODO M3 (note from M1): findById -> Optional<T> and findAll -> unmodifiable List<T> are fixed by the hub.
+//  save(...) was left out on purpose: its signature is yours to define (the brief only says "save"),
+//  as are the backing Map<ID, T> and how an item's ID is found.
 /** Generic repository backed by a Map<ID, T>. Owner: M3 (SHAHN-14). */
 public class Repository<ID, T> {
 
