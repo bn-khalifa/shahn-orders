@@ -1,24 +1,27 @@
 package com.shahn.orders;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
+import java.util.Map;
 import java.util.Optional;
 
-// TODO M3 (note from M1): findById -> Optional<T> and findAll -> unmodifiable List<T> are fixed by the hub.
-//  save(...) was left out on purpose: its signature is yours to define (the brief only says "save"),
-//  as are the backing Map<ID, T> and how an item's ID is found.
-/** Generic repository backed by a Map<ID, T>. Owner: M3 (SHAHN-14). */
+/** Generic store of items by ID, backed by a LinkedHashMap (keeps insertion order). */
 public class Repository<ID, T> {
+    private final Map<ID, T> items = new LinkedHashMap<>();
 
-    // TODO SHAHN-14: M3 decides the backing Map and the save(...) signature
-
-    public Optional<T> findById(ID id) {
-        // TODO SHAHN-14
-        throw new UnsupportedOperationException("TODO SHAHN-14");
+    public void save(ID id, T item){
+        Objects.requireNonNull(id, "ID must not be null");
+        Objects.requireNonNull(item, "Item must not be null");
+        items.put(id, item);
     }
 
-    /** Returns a list nobody can change. */
+    public Optional<T> findById(ID id) {
+        Objects.requireNonNull(id, "ID must not be null");
+        return Optional.ofNullable(items.get(id));
+    }
+
     public List<T> findAll() {
-        // TODO SHAHN-14
-        throw new UnsupportedOperationException("TODO SHAHN-14");
+        return List.copyOf(items.values());
     }
 }
