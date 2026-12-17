@@ -1,7 +1,5 @@
 package com.shahn.orders;
 
-import java.util.Locale;
-
 public class OrderLineParser {
 
     public ParsedLine parse(String line) {
@@ -21,14 +19,7 @@ public class OrderLineParser {
             throw new IllegalArgumentException(
                     "Quantity is not a number: " + fields[4]);
         }
-        String statusText = fields[5].toUpperCase(Locale.ROOT);
-        OrderStatus status;
-        try {
-            status = OrderStatus.valueOf(statusText);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(
-                    "Unknown status: " + statusText);
-        }
+        OrderStatus status = OrderStatus.parse(fields[5]);
         return new ParsedLine(
                 fields[0],
                 fields[1],

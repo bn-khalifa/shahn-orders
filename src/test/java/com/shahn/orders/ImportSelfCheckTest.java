@@ -1,7 +1,6 @@
 package com.shahn.orders;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -12,10 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The brief's self-checks on the real files. Owner: M5 (import) + M3 (end-of-day stock, SHAHN-18).
- * Every non-NEW line walks through Order.moveTo, so this needs M2's moveTo (SHAHN-10):
- * remove @Disabled once it is merged.
  */
-@Disabled("Enable once M2's Order.moveTo (SHAHN-10) is merged")
 class ImportSelfCheckTest {
 
     private Inventory inventory;
