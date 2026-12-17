@@ -1,0 +1,9 @@
+orderId,customerPhone,customerName,sku,quantity,status
+SO-1,01012345678,Aya Hassan,SH-202,3,NEW
+
+SO-2,01012345678,Aya Hassan,SH-999,1,NEW
+SO-1,01012345678,Aya Hassan,SH-202,1,NEW
+SO-3, 01198765432 , Omar Khaled , SH-202 , 2 , new
+SO-4,01198765432,Omar Khaled,SH-202,1,NEW
+SO-5,0101234567,Hana Ibrahim,SH-101,1,NEW
+SO-3,01198765432,Omar Khaled,SH-101,1,NEW

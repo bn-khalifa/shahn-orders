@@ -10,10 +10,11 @@ import java.util.Map;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         // ---- شغل M5 (بيستلم هنا orders و problems و products جاهزين) ----
-        // ImportResult result = ...;
-        // Repository<String, Product> products = ...;
+        Repository<String, Product> products = ProductLoader.load(Path.of("data/products.csv"));
+        Inventory inventory = new Inventory(products.findAll());
+        ImportResult result = new OrderImporter().importDay(products, inventory, Path.of("data/orders_import.csv"));
 
         // ---- بداية شغل M6 فقط ----
         DayReport report = DayReport.from(result.orders(), products);
