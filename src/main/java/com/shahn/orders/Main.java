@@ -10,10 +10,11 @@ import java.util.Map;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         // ---- شغل M5 (بيستلم هنا orders و problems و products جاهزين) ----
-        // ImportResult result = ...;
-        // Repository<String, Product> products = ...;
+        Repository<String, Product> products = ProductLoader.load(Path.of("data/products.csv"));
+        Inventory inventory = new Inventory(products.findAll());
+        ImportResult result = new OrderImporter().importDay(products, inventory, Path.of("data/orders_import.csv"));
 
         // ---- بداية شغل M6 فقط ----
         DayReport report = DayReport.from(result.orders(), products);
@@ -46,11 +47,21 @@ public class Main {
         sb.append(System.lineSeparator()).append("--- Top 3 Customers ---").append(System.lineSeparator());
         List<Customer> topCustomers = report.topCustomers();
         for (int i = 0; i < topCustomers.size(); i++) {
-            sb.append(i + 1).append(". ").append(topCustomers.get(i)).append(System.lineSeparator());
+            Customer customer = topCustomers.get(i);
+            sb.append(i + 1).append(". ").append(customer.name())
+                    .append(" (").append(customer.phone()).append(") ")
+                    .append(Money.format(report.spendOf(customer)))
+                    .append(System.lineSeparator());
         }
 
         sb.append(System.lineSeparator()).append("--- Open Orders ---").append(System.lineSeparator());
-        sb.append("Count: ").append(report.openOrders().size()).append(System.lineSeparator());
+        List<Order> open = List.copyOf(report.openOrders());
+        sb.append("Count: ").append(open.size()).append(System.lineSeparator());
+        if (!open.isEmpty()) {
+            sb.append("First: ").append(open.get(0).id())
+                    .append(", last: ").append(open.get(open.size() - 1).id())
+                    .append(System.lineSeparator());
+        }
 
         sb.append(System.lineSeparator()).append("--- Problems ---").append(System.lineSeparator());
         if (problems == null || problems.isEmpty()) {
