@@ -11,21 +11,26 @@ import java.util.Map;
 public class Main {
 
     public static void main(String[] args) throws IOException {
-        // ---- شغل M5 (بيستلم هنا orders و problems و products جاهزين) ----
+        // Import (M5): load the products, build the stock, import the day's orders
         Repository<String, Product> products = ProductLoader.load(Path.of("data/products.csv"));
         Inventory inventory = new Inventory(products.findAll());
         ImportResult result = new OrderImporter().importDay(products, inventory, Path.of("data/orders_import.csv"));
 
-        // ---- بداية شغل M6 فقط ----
-        DayReport report = DayReport.from(result.orders(), products);
+        // Keep the imported orders in a Repository too (brief step 3: products and orders), in file order
+        Repository<String, Order> orders = new Repository<>();
+        for (Order order : result.orders()) {
+            orders.save(order.id(), order);
+        }
+
+        // Report (M6)
+        DayReport report = DayReport.from(orders.findAll(), products);
         String reportText = formatReport(report, result.problems());
 
-        // 1) طباعة التقرير وقائمة المشاكل
+        // 1) Print the report and the problem list
         System.out.println(reportText);
 
-        // 2) حفظ report.txt باستخدام BufferedWriter (try-with-resources)
+        // 2) Save the same text to report.txt (BufferedWriter, try-with-resources)
         writeReport(Path.of("report.txt"), reportText);
-        // ---- نهاية شغل M6 ----
     }
 
     private static String formatReport(DayReport report, List<String> problems) {
