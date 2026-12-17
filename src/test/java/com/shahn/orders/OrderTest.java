@@ -115,4 +115,26 @@ class OrderTest {
                 () -> new Order("SO-1017", karim, "SH-103", 2, null, 30000L));
         assertEquals("Status is required", e.getMessage());
     }
+
+    @Test
+    void movingDeliveredOrderShouldThrowInvalidTransitionException() {
+        Order order = new Order(
+                "SO-1001",
+                aya,
+                "SH-101",
+                1,
+                OrderStatus.DELIVERED,
+                1000L
+        );
+
+        InvalidTransitionException exception = assertThrows(
+                InvalidTransitionException.class,
+                () -> order.moveTo(OrderStatus.PAID)
+        );
+
+        assertEquals(
+                "Cannot move SO-1001 from DELIVERED to PAID",
+                exception.getMessage()
+        );
+    }
 }

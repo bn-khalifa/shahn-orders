@@ -27,11 +27,21 @@ public record Order(String id, Customer customer, String sku, int quantity, Orde
         }
     }
 
-    /**
-     * Returns a new Order in the next status, or throws "Cannot move <id> from <from> to <to>".
-     */
+
     public Order moveTo(OrderStatus next) throws InvalidTransitionException {
-        // TODO SHAHN-10
-        throw new UnsupportedOperationException("TODO SHAHN-10");
+        if (!status.canMoveTo(next)) {
+            throw new InvalidTransitionException(
+                    "Cannot move " + id + " from " + status + " to " + next
+            );
+        }
+
+        return new Order(
+                id,
+                customer,
+                sku,
+                quantity,
+                next,
+                totalPiastres
+        );
     }
 }
