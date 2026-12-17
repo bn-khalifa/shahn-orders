@@ -1,5 +1,6 @@
 package com.shahn.orders;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;
@@ -10,35 +11,60 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Owner: M6 (SHAHN-29). Report numbers from a small test file in src/test/resources.
+ * small-orders-test.csv: Ali (2 revenue orders, same phone, names differ), Sara (SHIPPED + a CANCELLED one),
+ * Mona (NEW only), Omar (DELIVERED). Revenue: CASES 75000, CHARGERS 50000, AUDIO 75000, CABLES 0 = 200000.
+ */
 class DayReportTest {
 
-    @Test
-    void from_smallTestFile_computesTotalsAndTopCustomers() throws IOException {
+    private DayReport report;
+
+    @BeforeEach
+    void setUp() throws IOException {
         Repository<String, Product> products = new Repository<>();
         products.save("SKU-CASE", new Product("SKU-CASE", "Clear Case", Category.CASES, 25000L, 20));
         products.save("SKU-CHG", new Product("SKU-CHG", "Fast Charger", Category.CHARGERS, 50000L, 15));
         products.save("SKU-AUD", new Product("SKU-AUD", "Earbuds", Category.AUDIO, 75000L, 10));
 
-        List<Order> orders = loadOrders("/small-orders-test.csv");
-        DayReport report = DayReport.from(orders, products);
+        report = DayReport.from(loadOrders("/small-orders-test.csv"), products);
+    }
 
-        assertEquals(3, report.totalOrders());
-        assertEquals(123450L + 50000L + 75000L, report.totalRevenue());
-        assertEquals(3, report.distinctCustomers());
+    @Test
+    void revenueCountsOnlyPaidShippedAndDelivered() {
+        assertEquals(200000L, report.totalRevenue()); // the NEW (75000) and CANCELLED (150000) orders are left out
+    }
 
-        assertEquals(123450L, report.revenueByCategory().get(Category.CASES));
+    @Test
+    void revenueByCategoryListsEveryCategory() {
+        assertEquals(75000L, report.revenueByCategory().get(Category.CASES));
         assertEquals(50000L, report.revenueByCategory().get(Category.CHARGERS));
         assertEquals(75000L, report.revenueByCategory().get(Category.AUDIO));
+        assertEquals(0L, report.revenueByCategory().get(Category.CABLES)); // sold nothing, still listed
+    }
 
-        assertEquals(3, report.topCustomers().size());
-        assertEquals("01000000001", report.topCustomers().get(0).phone());
+    @Test
+    void topCustomersBySpendThenPhone() {
+        List<String> phones = report.topCustomers().stream().map(Customer::phone).toList();
 
-        assertNotNull(report.openOrders());
-        assertTrue(report.openOrders().size() >= 0);
+        // Ali and Omar both spent 75000: the smaller phone comes first
+        assertEquals(List.of("01000000001", "01000000004", "01000000002"), phones);
+        assertEquals(75000L, report.spendOf(report.topCustomers().get(0)));
+    }
+
+    @Test
+    void sameCustomerByPhoneWhateverTheName() {
+        assertEquals(6, report.totalOrders());
+        assertEquals(4, report.distinctCustomers()); // "Ali Hassan" and "ali hassan" are one customer
+    }
+
+    @Test
+    void openOrdersAreNewPaidShippedInArrivalOrder() {
+        List<String> openIds = report.openOrders().stream().map(Order::id).toList();
+
+        assertEquals(List.of("O-1", "O-3", "O-4"), openIds);
     }
 
     private List<Order> loadOrders(String resourcePath) throws IOException {
@@ -48,29 +74,19 @@ class DayReportTest {
         List<Order> orders = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
             String line;
-            int index = 1;
             while ((line = reader.readLine()) != null) {
                 String trimmed = line.trim();
                 if (trimmed.isEmpty() || trimmed.startsWith("#")) {
                     continue;
                 }
-                // الصيغة: orderId,sku,phone,customerName,quantity,totalPiastres
+                // orderId,sku,phone,customerName,quantity,totalPiastres,status
                 String[] parts = trimmed.split(",");
-                String id = parts[0].trim();
-                String sku = parts[1].trim();
-                String phone = parts[2].trim();
-                String name = parts[3].trim();
-                int qty = Integer.parseInt(parts[4].trim());
-                long total = Long.parseLong(parts[5].trim());
-
-                Customer customer = new Customer(phone, name);
-                // استخدم أول قيمة متاحة في OrderStatus عندك، أو مرّرها حسب تعريف OrderStatus
-                OrderStatus status = OrderStatus.values()[0];
-                orders.add(new Order(id.isEmpty() ? "ORD-" + index : id, customer, sku, qty, status, total));
-                index++;
+                Customer customer = new Customer(parts[2].trim(), parts[3].trim());
+                orders.add(new Order(parts[0].trim(), customer, parts[1].trim(),
+                        Integer.parseInt(parts[4].trim()), OrderStatus.valueOf(parts[6].trim()),
+                        Long.parseLong(parts[5].trim())));
             }
         }
         return orders;
     }
 }
-
