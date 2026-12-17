@@ -110,4 +110,55 @@ class InventoryTest {
 
         assertEquals("Unknown product: SH-999", e.getMessage());
     }
+
+    // ---- Stretch: giveBack (M3(6)) ----
+
+    @Test
+    void takeThenGiveBack_restoresTheStock() throws OutOfStockException {
+        inventory.take("SH-202", 3);
+
+        inventory.giveBack("SH-202", 3);
+
+        assertEquals(4, inventory.stockOf("SH-202"));
+    }
+
+    @Test
+    void giveBack_afterEmptyShelf_makesUnitsAvailableAgain() throws OutOfStockException {
+        inventory.take("SH-202", 4);
+        inventory.giveBack("SH-202", 2);
+
+        inventory.take("SH-202", 2); // would throw if the units were not back
+
+        assertEquals(0, inventory.stockOf("SH-202"));
+    }
+
+    @Test
+    void giveBack_leavesOtherProductsUnchanged() {
+        inventory.giveBack("SH-202", 1);
+
+        assertEquals(20, inventory.stockOf("SH-101"));
+    }
+
+    @Test
+    void giveBackZero_throwsAndKeepsStock() {
+        var e = assertThrows(IllegalArgumentException.class, () -> inventory.giveBack("SH-202", 0));
+
+        assertEquals("Quantity must be positive: 0", e.getMessage());
+        assertEquals(4, inventory.stockOf("SH-202"));
+    }
+
+    @Test
+    void giveBackNegative_throwsAndDoesNotRemoveStock() {
+        var e = assertThrows(IllegalArgumentException.class, () -> inventory.giveBack("SH-202", -3));
+
+        assertEquals("Quantity must be positive: -3", e.getMessage());
+        assertEquals(4, inventory.stockOf("SH-202"));
+    }
+
+    @Test
+    void giveBackUnknownSku_throws() {
+        var e = assertThrows(IllegalArgumentException.class, () -> inventory.giveBack("SH-999", 1));
+
+        assertEquals("Unknown product: SH-999", e.getMessage());
+    }
 }
