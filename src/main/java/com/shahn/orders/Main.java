@@ -7,7 +7,7 @@ package com.shahn.orders;
  */
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InvalidTransitionException{
         System.out.println("Shahn Store Order Service: nothing imported yet.");
     }
 }
