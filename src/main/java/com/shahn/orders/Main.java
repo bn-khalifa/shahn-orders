@@ -1,13 +1,74 @@
 package com.shahn.orders;
 
-/**
- * Shahn Store Order Service: the starting point.
- * Build the domain, the repository, the importer and the day report (see the project brief),
- * then run the import here and print the report.
- */
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
 public class Main {
 
     public static void main(String[] args) {
-        System.out.println("Shahn Store Order Service: nothing imported yet.");
+        // ---- شغل M5 (بيستلم هنا orders و problems و products جاهزين) ----
+        // ImportResult result = ...;
+        // Repository<String, Product> products = ...;
+
+        // ---- بداية شغل M6 فقط ----
+        DayReport report = DayReport.from(result.orders(), products);
+        String reportText = formatReport(report, result.problems());
+
+        // 1) طباعة التقرير وقائمة المشاكل
+        System.out.println(reportText);
+
+        // 2) حفظ report.txt باستخدام BufferedWriter (try-with-resources)
+        writeReport(Path.of("report.txt"), reportText);
+        // ---- نهاية شغل M6 ----
+    }
+
+    private static String formatReport(DayReport report, List<String> problems) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== SHAHN STORE DAY REPORT ===").append(System.lineSeparator());
+        sb.append("Total Orders: ").append(report.totalOrders()).append(System.lineSeparator());
+        sb.append("Distinct Customers: ").append(report.distinctCustomers()).append(System.lineSeparator());
+        sb.append("Total Revenue: ").append(Money.format(report.totalRevenue())).append(System.lineSeparator());
+
+        sb.append(System.lineSeparator()).append("--- Revenue by Category ---").append(System.lineSeparator());
+        for (Map.Entry<Category, Long> entry : report.revenueByCategory().entrySet()) {
+            sb.append("- ")
+                    .append(entry.getKey())
+                    .append(": ")
+                    .append(Money.format(entry.getValue()))
+                    .append(System.lineSeparator());
+        }
+
+        sb.append(System.lineSeparator()).append("--- Top 3 Customers ---").append(System.lineSeparator());
+        List<Customer> topCustomers = report.topCustomers();
+        for (int i = 0; i < topCustomers.size(); i++) {
+            sb.append(i + 1).append(". ").append(topCustomers.get(i)).append(System.lineSeparator());
+        }
+
+        sb.append(System.lineSeparator()).append("--- Open Orders ---").append(System.lineSeparator());
+        sb.append("Count: ").append(report.openOrders().size()).append(System.lineSeparator());
+
+        sb.append(System.lineSeparator()).append("--- Problems ---").append(System.lineSeparator());
+        if (problems == null || problems.isEmpty()) {
+            sb.append("None").append(System.lineSeparator());
+        } else {
+            for (String problem : problems) {
+                sb.append("* ").append(problem).append(System.lineSeparator());
+            }
+        }
+
+        return sb.toString();
+    }
+
+    private static void writeReport(Path path, String content) {
+        try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
+            writer.write(content);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to write report to " + path, e);
+        }
     }
 }
