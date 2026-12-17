@@ -32,4 +32,16 @@ public class Inventory {
 
         storage.put(sku, (left - qty));
     }
+
+    /**
+     * Puts qty units back on the shelf, e.g. when a PAID order is cancelled (stretch goal).
+     * The opposite of take: rejects a quantity of 0 or less and an unknown sku.
+     */
+    public void giveBack(String sku, int qty) {
+        if(qty <= 0) throw new IllegalArgumentException("Quantity must be positive: " + qty);
+
+        int left = stockOf(sku);
+
+        storage.put(sku, (left + qty));
+    }
 }
