@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * The brief's self-checks on the real files. Owner: M5 (import) + M3 (end-of-day stock, SHAHN-18).
+ * Every non-NEW line walks through M2's Order.moveTo, so this also checks the status moves end to end.
  */
 class ImportSelfCheckTest {
 
